@@ -1,1 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محلل العطور والبدائل — TALAL ALHARABI</title>
+  <style>
+    :root {
+      --bg: #0c0a10;
+      --card: #16121d;
+      --border: #2e253b;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --text: #f5f2eb;
+      --muted: #b5adc4;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1b1426 0%, var(--bg) 60%);
+      color: var(--text);
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px; font-size: 32px; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
 
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .panel h2 { margin: 0 0 6px; font-size: 20px; }
+    .hint { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+
+    .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-bottom: 14px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #100d16;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--gold); }
+
+    .dropzone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 92px;
+      border: 1.5px dashed #4a3d5e;
+      border-radius: 12px;
+      background: #100d16;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 12px;
+      text-align: center;
+      font-size: 14px;
+    }
+    .dropzone:hover { border-color: var(--gold); color: var(--text); }
+    input[type="file"] { display: none; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 18px; }
+    .chip {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #1a1523;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .chip.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e5c158, #b88c1e);
+      color: #141008;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .result-bar {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      max-width: 960px;
+      margin: 0 auto;
+      background: #120f18;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    .tag {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: none;
+    }
+    .result-card.show { display: block; }
+    .alts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .alt {
+      background: #100d16;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="badge">TALAL ALHARABI</div>
+      <h1>محلل العطور والبدائل</h1>
+      <p class="subtitle">
+        تحليل حقيقي للصورة أو الاسم عبر Gemini Vision مع النوتات، الفوحان، الثبات، عدد البخات، طريقة الرش، وأفضل 3 بدائل.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>1. تحليل العطر بالذكاء الاصطناعي (5 عطر محفوظ)</h2>
+      <p class="hint">ارفع صورة الزجاجة أو اكتب الاسم ثم اضغط «تحليل بالذكاء الاصطناعي»، أو اختر من القائمة السريعة.</p>
+
+      <div class="grid">
+        <div>
+          <label for="perfumeInput">اسم العطر (اختياري مع الصورة أو للبحث السريع)</label>
+          <input id="perfumeInput" type="text" value="Lattafa Asad Bourbon" placeholder="مثال: Bleu de Chanel EDP" />
+        </div>
+        <div>
+          <label>صورة الزجاجة</label>
+          <label class="dropzone" for="imageInput">
+            <span id="imageLabel">اختر صورة الزجاجة لتحليلها بصريًا</span>
+          </label>
+          <input id="imageInput" type="file" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="chips" id="presets"></div>
+
+      <button class="btn" id="analyzeBtn" type="button">تحليل بالذكاء الاصطناعي</button>
+      <div class="status-row">
+        <span id="statusText">جاهز للتحليل.</span>
+        <span id="sourceMode">وضع المطابقة</span>
+      </div>
+    </section>
+
+    <section class="result-card" id="resultCard"></section>
+  </div>
+
+  <div class="result-bar" id="bottomBar">
+    <span class="tag" id="matchBadge">مطابقة محلية</span>
+    <span id="barSummary">Lattafa Asad Bourbon — أصلي • ~145 ر.س</span>
+  </div>
+
+  <script>
+    const LOCAL_PERFUMES = {
+      "Lattafa Asad Bourbon": {
+        type: "أصلي",
+        price: "~145 ر.س",
+        notes: "فلفل أسود، فانيليا مدخنة، كاكاو، عنبر",
+        sillage: "قوي إلى متوسط",
+        longevity: "7 - 9 ساعات",
+        sprays: "4 - 6 بخات",
+        application: "على الملابس والرقبة في الأجواء الباردة أو المسائية",
+        alternatives: [
+          { name: "Lattafa Asad", note: "بديل اقتصادي قريب جدًا بالطابع التابلي" },
+          { name: "Dior Sauvage Elixir", note: "المرجع الأشهر للعمق والتوابل" },
+          { name: "Armaf Club de Nuit Untold", note: "خيار مسائي دافئ ومختلف قليلًا" }
+        ]
+      },
+      "Bleu de Chanel EDP": {
+        type: "أصلي",
+        price: "~620 ر.س",
+        notes: "جريب فروت، زنجبيل، خشب الأرز، بخور",
+        sillage: "متوسط إلى ملحوظ",
+        longevity: "7 - 8 ساعات",
+        sprays: "4 - 5 بخات",
+        application: "مناسب للدوام والطلعات اليومية",
+        alternatives: [
+          { name: "Armaf Club de Nuit Iconic", note: "بديل شائع قريب من الخط الحمضي الخشبي" },
+          { name: "Dylan Blue", note: "خيار أزرق منعش بسعر أقل" },
+          { name: "Prada Luna Rossa Carbon", note: "طابع معدني نظيف يومي" }
+        ]
+      },
+      "Dior Homme Intense": {
+        type: "أصلي",
+        price: "~580 ر.س",
+        notes: "سوسن، لافندر، أخشاب دافئة، مسك",
+        sillage: "متوسط إلى راقٍ",
+        longevity: "8 - 10 ساعات",
+        sprays: "3 - 5 بخات",
+        application: "مناسبات رسمية وأجواء شتوية",
+        alternatives: [
+          { name: "Givenchy Gentleman Reserve Privée", note: "طابع أنيق قريب من السوسن والدفء" },
+          { name: "Lattafa Khamrah Qahwa", note: "بديل شتوي مختلف وأكثر حلاوة" },
+          { name: "Valentino Uomo Intense", note: "قريب في النعومة والعمق" }
+        ]
+      },
+      "Tom Ford Oud Wood": {
+        type: "أصلي",
+        price: "~980 ر.س",
+        notes: "عود، خشب الورد، هيل، فانيليا خفيفة",
+        sillage: "متوسط وناعم",
+        longevity: "6 - 8 ساعات",
+        sprays: "4 - 6 بخات",
+        application: "مناسب للمكاتب والمجالس الهادئة",
+        alternatives: [
+          { name: "Al Haramain Amber Oud Tobacco/Wood", note: "خيار قريب من الخط الخشبي" },
+          { name: "Swiss Arabian Shaghaf Oud", note: "أقوى وأثقل عربيًا" },
+          { name: "Maison Alhambra Woody Oud", note: "بديل اقتصادي مباشر" }
+        ]
+      },
+      "Lattafa Khamrah": {
+        type: "أصلي",
+        price: "~150 ر.س",
+        notes: "قرفة، تمر، برالين، فانيليا، عود خفيف",
+        sillage: "قوي جدًا",
+        longevity: "9 - 12 ساعة",
+        sprays: "3 - 4 بخات",
+        application: "الشتاء والسهرات فقط",
+        alternatives: [
+          { name: "Kilian Angels' Share", note: "الإلهام الأساسي للخط الشرقي الحلو" },
+          { name: "Lattafa Khamrah Qahwa", note: "إضافة لمسة قهوة محمصة" },
+          { name: "Zara Sand Desert at Sunset", note: "بديل أهدأ نسبيًا" }
+        ]
+      }
+    };
+
+    const perfumeInput = document.getElementById("perfumeInput");
+    const imageInput = document.getElementById("imageInput");
+    const imageLabel = document.getElementById("imageLabel");
+    const presetsEl = document.getElementById("presets");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const statusText = document.getElementById("statusText");
+    const sourceMode = document.getElementById("sourceMode");
+    const resultCard = document.getElementById("resultCard");
+    const matchBadge = document.getElementById("matchBadge");
+    const barSummary = document.getElementById("barSummary");
+
+    let selectedImageBase64 = null;
+    let selectedImageMime = null;
+
+    function renderPresets() {
+      const names = Object.keys(LOCAL_PERFUMES);
+      presetsEl.innerHTML = "";
+      names.forEach((name) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (perfumeInput.value === name ? " active" : "");
+        btn.textContent = name;
+        btn.onclick = () => {
+          perfumeInput.value = name;
+          updateChips();
+          const item = LOCAL_PERFUMES[name];
+          matchBadge.textContent = "مطابقة محلية";
+          barSummary.textContent = `${name} — ${item.type} • ${item.price}`;
+        };
+        presetsEl.appendChild(btn);
+      });
+    }
+
+    function updateChips() {
+      document.querySelectorAll(".chip").forEach((el) => {
+        el.classList.toggle("active", el.textContent.trim() === perfumeInput.value.trim());
+      });
+    }
+
+    imageInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      imageLabel.textContent = `تم اختيار: ${file.name}`;
+      selectedImageMime = file.type || "image/jpeg";
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || "");
+        selectedImageBase64 = result.split(",")[1] || null;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function renderResult(name, data, isAI) {
+      matchBadge.textContent = isAI ? "تحليل Gemini AI" : "مطابقة محلية";
+      sourceMode.textContent = isAI ? "عبر Netlify Function" : "قاعدة محلية";
+      barSummary.textContent = `${name} — ${data.type || "عطر"} • ${data.price || ""}`;
+
+      const altsHtml = (data.alternatives || [])
+        .map((a) => `<div class="alt"><strong>${a.name}</strong><p class="hint" style="margin:6px 0 0">${a.note}</p></div>`)
+        .join("");
+
+      resultCard.innerHTML = `
+        <h3>${name}</h3>
+        <p class="hint"><strong>النوتات:</strong> ${data.notes}</p>
+        <p class="hint"><strong>الفوحان:</strong> ${data.sillage} | <strong>الثبات:</strong> ${data.longevity}</p>
+        <p class="hint"><strong>عدد البخات:</strong> ${data.sprays} | <strong>طريقة الرش:</strong> ${data.application}</p>
+        <div class="alts">${altsHtml}</div>
+      `;
+      resultCard.classList.add("show");
+    }
+
+    analyzeBtn.addEventListener("click", async () => {
+      const name = perfumeInput.value.trim() || "عطر غير محدد";
+      analyzeBtn.disabled = true;
+      statusText.textContent = "جاري التحليل...";
+
+      try {
+        const res = await fetch("/.netlify/functions/analyze-perfume", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            imageBase64: selectedImageBase64,
+            mimeType: selectedImageMime
+          })
+        });
+
+        if (!res.ok) throw new Error("Function error");
+        const data = await res.json();
+        renderResult(data.name || name, data, true);
+        statusText.textContent = "تم التحليل بنجاح عبر Gemini.";
+      } catch {
+        const local = LOCAL_PERFUMES[name] || Object.values(LOCAL_PERFUMES)[0];
+        renderResult(name, local, false);
+        statusText.textContent = "تعذر الاتصال بالخدمة، تم عرض المطابقة المحلية.";
+      } finally {
+        analyzeBtn.disabled = false;
+      }
+    });
+
+    renderPresets();
+  </script>
+</body>
+</html>
